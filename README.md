@@ -1,6 +1,6 @@
 # shu
-
-Single Header Utils (or "shu" for short)  
+### Single Header Utils
+###### (or "shu" for short, pronounced like "shoe")  
 ...is an stb-style single-header library, containing a tiny package of common utils i'm constantly using in my C projects
 
 This is a purely personal project, hence it was not designed to be used in production  
