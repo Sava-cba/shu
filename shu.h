@@ -65,9 +65,9 @@
 
 #define ANSI_RESET "\x1B[m"
 
-#define ANSI_INFO "\x1B[36m"
+#define ANSI_INFO "\x1B[01;36m"
 #define ANSI_VINFO "\x1B[90m"
-#define ANSI_ERROR "\x1B[31m"
+#define ANSI_ERROR "\x1B[01;31m"
 
 bool __use_ansi_err = true;
 bool __use_ansi_out = true;
@@ -129,17 +129,23 @@ void sl_free(strsl sl);
 #define mstr2(s) mstr(s)
 
 // prints an error printf-style
-#define print_err(format, ...) do {if (__use_ansi_err) {fprintf(stderr, ANSI_ERROR __FILE__ ":" mstr2(__LINE__) ": error: " ANSI_RESET format, ##__VA_ARGS__); exit(1);} else {fprintf(stderr, __FILE__ ":" mstr2(__LINE__) ": error: " format, ##__VA_ARGS__); exit(1);}} while(0)
+#define print_err(format, ...) do {if (__use_ansi_err) {fprintf(stderr, ANSI_ERROR __FILE__ ":" mstr2(__LINE__) ": error: " ANSI_RESET format "\n", ##__VA_ARGS__); exit(1);} else {fprintf(stderr, __FILE__ ":" mstr2(__LINE__) ": error: " format "\n", ##__VA_ARGS__); exit(1);}} while(0)
+// prints an error with perror (uses errno)
+#define print_eerr(msg) do {if (__use_ansi_err) {perror(ANSI_ERROR __FILE__ ":" mstr2(__LINE__) ": error: " ANSI_RESET msg); exit(1);} else {perror(__FILE__ ":" mstr2(__LINE__) ": error: " msg; exit(1);}} while(0)
+// prints an error printf-style and aborts
+#define print_fatal_err(format, ...) do {if (__use_ansi_err) {fprintf(stderr, ANSI_ERROR __FILE__ ":" mstr2(__LINE__) ": fatal error: " ANSI_RESET format "\n", ##__VA_ARGS__); abort();} else {fprintf(stderr, __FILE__ ":" mstr2(__LINE__) ": error: " format "\n", ##__VA_ARGS__); abort();}} while(0)
+// prints an error with perror (uses errno) and aborts
+#define print_fatal_eerr(msg) do {if (__use_ansi_err) {perror(ANSI_ERROR __FILE__ ":" mstr2(__LINE__) ": fatal error: " ANSI_RESET msg); abort();} else {perror(__FILE__ ":" mstr2(__LINE__) ": error: " msg); abort();}} while(0)
 
 #ifdef LOG_VERBOSEINFO
 // prints info printf-style
-#define print_info(format, ...) if (__use_ansi_out) {printf(ANSI_INFO __FILE__ ":" mstr2(__LINE__) ": info: " ANSI_RESET format, ##__VA_ARGS__) else {printf(__FILE__ ":" mstr2(__LINE__) ": info: " format, ##__VA_ARGS__)}}
+#define print_info(format, ...) if (__use_ansi_out) printf(ANSI_INFO __FILE__ ":" mstr2(__LINE__) ": info: " ANSI_RESET format "\n", ##__VA_ARGS__); else printf(__FILE__ ":" mstr2(__LINE__) ": info: " format "\n", ##__VA_ARGS__)
 // prints verbose info printf-style
-#define print_vinfo(format, ...) if (__use_ansi_out) {printf(ANSI_VINFO __FILE__ ":" mstr2(__LINE__) ": vinfo: " format ANSI_RESET, ##__VA_ARGS__) else {printf(__FILE__ ":" mstr2(__LINE__) ": vinfo: " format, ##__VA_ARGS__)}}
+#define print_vinfo(format, ...) if (__use_ansi_out) printf(ANSI_VINFO __FILE__ ":" mstr2(__LINE__) ": vinfo: " format ANSI_RESET "\n", ##__VA_ARGS__); else printf(__FILE__ ":" mstr2(__LINE__) ": vinfo: " format "\n", ##__VA_ARGS__)
 #else
 #ifdef LOG_INFO
 // prints info printf-style
-#define print_info(format, ...) if (__use_ansi_out) {printf(ANSI_INFO __FILE__ ":" mstr2(__LINE__) ": info: " ANSI_RESET format, ##__VA_ARGS__) else {printf(__FILE__ ":" mstr2(__LINE__) ": info: " format, ##__VA_ARGS__)}}
+#define print_info(format, ...) if (__use_ansi_out) printf(ANSI_INFO __FILE__ ":" mstr2(__LINE__) ": info: " ANSI_RESET format "\n", ##__VA_ARGS__); else printf(__FILE__ ":" mstr2(__LINE__) ": info: " format "\n", ##__VA_ARGS__)
 // prints verbose info printf-style (if LOG_VERBOSEINFO is defined)
 #define print_vinfo(format, ...) {}
 #else
@@ -151,9 +157,13 @@ void sl_free(strsl sl);
 #endif
 
 // like print_err but with condition
-#define assert(b, format, ...) if(!(b)) print_err(format, ##__VA_ARGS__)
-// like print_info but with condition
-#define assert_info(b, format, ...) if(!(b)) print_info(format, ##__VA_ARGS__)
+#define assert(b, format, ...) do {if(!(b)) print_err(format, ##__VA_ARGS__)} while(0)
+// like print_fatal_err but with condition
+#define assert_fatal(b, format, ...) do {if(!(b)) print_fatal_err(format, ##__VA_ARGS__)} while(0)
+// like print_eerr but with condition
+#define eassert(b, msg) do {if(!(b)) print_eerr(msg)} while(0)
+// like print_fatal_eerr but with condition
+#define eassert_fatal(b, msg) do {if(!(b)) print_fatal_eerr(msg);} while(0)
 
 // dynamic array struct template
 #define da_template(type) type *items; size_t capacity; size_t count
